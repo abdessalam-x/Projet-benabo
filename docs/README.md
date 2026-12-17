@@ -15,6 +15,10 @@ Master 1 ISI — Génie Logiciel (Pr. A. Benabbou). Ce dossier contient les livr
 6. [Sprints](02-scrum/03-sprints.md) : 3 sprints avec Sprint Planning, tâches techniques estimées, Sprint Review, burndown
 7. [Daily Scrum](02-scrum/04-daily-scrum.md) : journal des séances de TP
 
+## Étape 3 — Conception
+
+8. [Conception UML](03-conception/README.md) : diagramme de classes et diagrammes de séquence (modèle Enterprise Architect `03-conception/ea/Benabo.eapx`)
+
 ## Fichiers sources des diagrammes
 
 | Diagramme | Source | Image |
