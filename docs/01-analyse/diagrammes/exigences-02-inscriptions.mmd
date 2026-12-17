@@ -1,0 +1,66 @@
+requirementDiagram
+direction LR
+
+functionalRequirement EF02 {
+  id: "EF-02"
+  text: "Gérer les demandes d'inscription"
+  risk: high
+  verifymethod: test
+}
+
+functionalRequirement EF021 {
+  id: "EF-02.1"
+  text: "Soumettre une demande d'inscription"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF022 {
+  id: "EF-02.2"
+  text: "Consulter les demandes et suivre leur état"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF023 {
+  id: "EF-02.3"
+  text: "Vérifier conditions et places disponibles"
+  risk: high
+  verifymethod: test
+}
+
+functionalRequirement EF024 {
+  id: "EF-02.4"
+  text: "Valider une inscription dans une session"
+  risk: high
+  verifymethod: test
+}
+
+functionalRequirement EF025 {
+  id: "EF-02.5"
+  text: "Refuser une demande avec motif"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF026 {
+  id: "EF-02.6"
+  text: "Informer le candidat de la décision"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF027 {
+  id: "EF-02.7"
+  text: "Consulter l'état de sa propre demande"
+  risk: low
+  verifymethod: test
+}
+
+EF02 - contains -> EF021
+EF02 - contains -> EF022
+EF02 - contains -> EF023
+EF02 - contains -> EF024
+EF02 - contains -> EF025
+EF02 - contains -> EF026
+EF02 - contains -> EF027

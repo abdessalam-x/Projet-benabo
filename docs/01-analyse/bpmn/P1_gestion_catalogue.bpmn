@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_P1" targetNamespace="http://benabo.local/bpmn" exporter="bpmn_gen.py" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_P1">
+    <bpmn:participant id="P1_Centre" name="Centre de formation — Gestion du catalogue" processRef="Proc_P1_Centre" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P1_Centre" name="Centre de formation — Gestion du catalogue" isExecutable="false">
+    <bpmn:laneSet id="LS_P1_Centre">
+      <bpmn:lane id="P1_Resp" name="Responsable du centre">
+        <bpmn:flowNodeRef>P1_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_gwType</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_saisir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_rech</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_modif</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_gwMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_corr</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P1_Sys" name="Application Web">
+        <bpmn:flowNodeRef>P1_ctrl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_gwValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_pub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P1_start" name="Besoin d'ajouter ou de modifier une formation">
+      <bpmn:outgoing>P1_f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="P1_gwType" name="Type d'opération ?">
+      <bpmn:incoming>P1_f1</bpmn:incoming>
+      <bpmn:outgoing>P1_f2</bpmn:outgoing>
+      <bpmn:outgoing>P1_f3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P1_saisir" name="Saisir la nouvelle formation (code, intitulé, description, durée, tarif)">
+      <bpmn:incoming>P1_f2</bpmn:incoming>
+      <bpmn:outgoing>P1_f5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="P1_rech" name="Rechercher et sélectionner la formation existante">
+      <bpmn:incoming>P1_f3</bpmn:incoming>
+      <bpmn:outgoing>P1_f4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="P1_modif" name="Modifier les informations de la formation">
+      <bpmn:incoming>P1_f4</bpmn:incoming>
+      <bpmn:outgoing>P1_f6</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P1_modif_P1_doForm"><bpmn:targetRef>DOR_P1_doForm</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="P1_gwMerge" name="">
+      <bpmn:incoming>P1_f5</bpmn:incoming>
+      <bpmn:incoming>P1_f6</bpmn:incoming>
+      <bpmn:outgoing>P1_f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P1_ctrl" name="Contrôler les données (code unique, champs obligatoires, durée et tarif &gt; 0)">
+      <bpmn:incoming>P1_f7</bpmn:incoming>
+      <bpmn:incoming>P1_f10</bpmn:incoming>
+      <bpmn:outgoing>P1_f8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P1_ctrl_P1_doErr"><bpmn:targetRef>DOR_P1_doErr</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P1_gwValid" name="Données valides ?">
+      <bpmn:incoming>P1_f8</bpmn:incoming>
+      <bpmn:outgoing>P1_f9</bpmn:outgoing>
+      <bpmn:outgoing>P1_f11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P1_corr" name="Corriger les données signalées">
+      <bpmn:incoming>P1_f9</bpmn:incoming>
+      <bpmn:outgoing>P1_f10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P1_save" name="Enregistrer la formation">
+      <bpmn:incoming>P1_f11</bpmn:incoming>
+      <bpmn:outgoing>P1_f12</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P1_save_P1_doFormSave"><bpmn:targetRef>DOR_P1_doFormSave</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="P1_pub" name="Mettre à jour le catalogue consultable par les candidats">
+      <bpmn:incoming>P1_f12</bpmn:incoming>
+      <bpmn:outgoing>P1_f13</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P1_pub_P1_doCat"><bpmn:targetRef>DOR_P1_doCat</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="P1_end" name="Catalogue à jour">
+      <bpmn:incoming>P1_f13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DO_P1_doForm" />
+    <bpmn:dataObjectReference id="DOR_P1_doForm" name="Formation [saisie / modifiée]" dataObjectRef="DO_P1_doForm" />
+    <bpmn:dataObject id="DO_P1_doErr" />
+    <bpmn:dataObjectReference id="DOR_P1_doErr" name="Rapport d'erreurs de saisie" dataObjectRef="DO_P1_doErr" />
+    <bpmn:dataObject id="DO_P1_doFormSave" />
+    <bpmn:dataObjectReference id="DOR_P1_doFormSave" name="Formation [enregistrée]" dataObjectRef="DO_P1_doFormSave" />
+    <bpmn:dataObject id="DO_P1_doCat" />
+    <bpmn:dataObjectReference id="DOR_P1_doCat" name="Catalogue des formations" dataObjectRef="DO_P1_doCat" />
+    <bpmn:sequenceFlow id="P1_f1" sourceRef="P1_start" targetRef="P1_gwType" />
+    <bpmn:sequenceFlow id="P1_f2" name="Ajout" sourceRef="P1_gwType" targetRef="P1_saisir" />
+    <bpmn:sequenceFlow id="P1_f3" name="Modification" sourceRef="P1_gwType" targetRef="P1_rech" />
+    <bpmn:sequenceFlow id="P1_f4" sourceRef="P1_rech" targetRef="P1_modif" />
+    <bpmn:sequenceFlow id="P1_f5" sourceRef="P1_saisir" targetRef="P1_gwMerge" />
+    <bpmn:sequenceFlow id="P1_f6" sourceRef="P1_modif" targetRef="P1_gwMerge" />
+    <bpmn:sequenceFlow id="P1_f7" sourceRef="P1_gwMerge" targetRef="P1_ctrl" />
+    <bpmn:sequenceFlow id="P1_f8" sourceRef="P1_ctrl" targetRef="P1_gwValid" />
+    <bpmn:sequenceFlow id="P1_f9" name="Non" sourceRef="P1_gwValid" targetRef="P1_corr" />
+    <bpmn:sequenceFlow id="P1_f10" sourceRef="P1_corr" targetRef="P1_ctrl" />
+    <bpmn:sequenceFlow id="P1_f11" name="Oui" sourceRef="P1_gwValid" targetRef="P1_save" />
+    <bpmn:sequenceFlow id="P1_f12" sourceRef="P1_save" targetRef="P1_pub" />
+    <bpmn:sequenceFlow id="P1_f13" sourceRef="P1_pub" targetRef="P1_end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_P1">
+    <bpmndi:BPMNPlane id="Plane_P1" bpmnElement="Collab_P1">
+      <bpmndi:BPMNShape id="P1_Centre_di" bpmnElement="P1_Centre" isHorizontal="true"><dc:Bounds x="40" y="40" width="1760" height="600" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Resp_di" bpmnElement="P1_Resp" isHorizontal="true"><dc:Bounds x="70" y="40" width="1730" height="300" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Sys_di" bpmnElement="P1_Sys" isHorizontal="true"><dc:Bounds x="70" y="340" width="1730" height="300" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_start_di" bpmnElement="P1_start"><dc:Bounds x="177" y="107" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_gwType_di" bpmnElement="P1_gwType" isMarkerVisible="true"><dc:Bounds x="340" y="100" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_saisir_di" bpmnElement="P1_saisir"><dc:Bounds x="470" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_rech_di" bpmnElement="P1_rech"><dc:Bounds x="470" y="180" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_modif_di" bpmnElement="P1_modif"><dc:Bounds x="640" y="180" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_gwMerge_di" bpmnElement="P1_gwMerge" isMarkerVisible="true"><dc:Bounds x="850" y="100" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_ctrl_di" bpmnElement="P1_ctrl"><dc:Bounds x="980" y="380" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_gwValid_di" bpmnElement="P1_gwValid" isMarkerVisible="true"><dc:Bounds x="1190" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_corr_di" bpmnElement="P1_corr"><dc:Bounds x="1150" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_save_di" bpmnElement="P1_save"><dc:Bounds x="1320" y="380" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_pub_di" bpmnElement="P1_pub"><dc:Bounds x="1490" y="380" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_end_di" bpmnElement="P1_end"><dc:Bounds x="1707" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P1_doForm_di" bpmnElement="DOR_P1_doForm"><dc:Bounds x="687" y="250" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P1_doErr_di" bpmnElement="DOR_P1_doErr"><dc:Bounds x="1057" y="550" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P1_doFormSave_di" bpmnElement="DOR_P1_doFormSave"><dc:Bounds x="1367" y="550" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P1_doCat_di" bpmnElement="DOR_P1_doCat"><dc:Bounds x="1537" y="550" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P1_f1_di" bpmnElement="P1_f1">
+        <di:waypoint x="213" y="125" />
+        <di:waypoint x="340" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f2_di" bpmnElement="P1_f2">
+        <di:waypoint x="390" y="125" />
+        <di:waypoint x="470" y="125" />
+        <bpmndi:BPMNLabel><dc:Bounds x="396" y="107" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f3_di" bpmnElement="P1_f3">
+        <di:waypoint x="365" y="150" />
+        <di:waypoint x="365" y="225" />
+        <di:waypoint x="470" y="225" />
+        <bpmndi:BPMNLabel><dc:Bounds x="373" y="180" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f4_di" bpmnElement="P1_f4">
+        <di:waypoint x="600" y="225" />
+        <di:waypoint x="640" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f5_di" bpmnElement="P1_f5">
+        <di:waypoint x="600" y="125" />
+        <di:waypoint x="850" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f6_di" bpmnElement="P1_f6">
+        <di:waypoint x="770" y="225" />
+        <di:waypoint x="875" y="225" />
+        <di:waypoint x="875" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f7_di" bpmnElement="P1_f7">
+        <di:waypoint x="875" y="150" />
+        <di:waypoint x="875" y="425" />
+        <di:waypoint x="980" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f8_di" bpmnElement="P1_f8">
+        <di:waypoint x="1110" y="425" />
+        <di:waypoint x="1190" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f9_di" bpmnElement="P1_f9">
+        <di:waypoint x="1215" y="400" />
+        <di:waypoint x="1215" y="170" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1223" y="376" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f10_di" bpmnElement="P1_f10">
+        <di:waypoint x="1150" y="125" />
+        <di:waypoint x="1045" y="125" />
+        <di:waypoint x="1045" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f11_di" bpmnElement="P1_f11">
+        <di:waypoint x="1240" y="425" />
+        <di:waypoint x="1320" y="425" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1246" y="407" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f12_di" bpmnElement="P1_f12">
+        <di:waypoint x="1450" y="425" />
+        <di:waypoint x="1490" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_f13_di" bpmnElement="P1_f13">
+        <di:waypoint x="1620" y="425" />
+        <di:waypoint x="1707" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P1_modif_P1_doForm_di" bpmnElement="DA_P1_modif_P1_doForm">
+        <di:waypoint x="705" y="270" />
+        <di:waypoint x="705" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P1_ctrl_P1_doErr_di" bpmnElement="DA_P1_ctrl_P1_doErr">
+        <di:waypoint x="1045" y="470" />
+        <di:waypoint x="1075" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P1_save_P1_doFormSave_di" bpmnElement="DA_P1_save_P1_doFormSave">
+        <di:waypoint x="1385" y="470" />
+        <di:waypoint x="1385" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P1_pub_P1_doCat_di" bpmnElement="DA_P1_pub_P1_doCat">
+        <di:waypoint x="1555" y="470" />
+        <di:waypoint x="1555" y="550" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

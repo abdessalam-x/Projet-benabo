@@ -1,0 +1,96 @@
+requirementDiagram
+direction LR
+
+requirement SYS {
+  id: "REQ-00"
+  text: "Gestion du centre de formations"
+  risk: high
+  verifymethod: demonstration
+}
+
+functionalRequirement EF01 {
+  id: "EF-01"
+  text: "Gérer le catalogue des formations"
+  risk: medium
+  verifymethod: test
+}
+functionalRequirement EF02 {
+  id: "EF-02"
+  text: "Gérer les demandes d'inscription"
+  risk: high
+  verifymethod: test
+}
+functionalRequirement EF03 {
+  id: "EF-03"
+  text: "Planifier et suivre les sessions"
+  risk: high
+  verifymethod: test
+}
+functionalRequirement EF04 {
+  id: "EF-04"
+  text: "Gérer les comptes et l'authentification"
+  risk: medium
+  verifymethod: test
+}
+
+interfaceRequirement ENF01 {
+  id: "ENF-01"
+  text: "Accessible par navigateur Web"
+  risk: low
+  verifymethod: demonstration
+}
+interfaceRequirement ENF02 {
+  id: "ENF-02"
+  text: "Interface simple (3 clics max)"
+  risk: medium
+  verifymethod: inspection
+}
+designConstraint ENF03 {
+  id: "ENF-03"
+  text: "Accès selon le rôle (RBAC)"
+  risk: high
+  verifymethod: test
+}
+designConstraint ENF04 {
+  id: "ENF-04"
+  text: "Protection des données personnelles"
+  risk: high
+  verifymethod: inspection
+}
+requirement ENF05 {
+  id: "ENF-05"
+  text: "Cohérence et intégrité des données"
+  risk: high
+  verifymethod: test
+}
+performanceRequirement ENF06 {
+  id: "ENF-06"
+  text: "Réponse < 2 s (50 utilisateurs)"
+  risk: low
+  verifymethod: test
+}
+designConstraint ENF07 {
+  id: "ENF-07"
+  text: "Maintenabilité (couches, tests, Git)"
+  risk: low
+  verifymethod: inspection
+}
+
+element APP {
+  type: "Application Web"
+}
+
+SYS - contains -> EF01
+SYS - contains -> EF02
+SYS - contains -> EF03
+SYS - contains -> EF04
+SYS - contains -> ENF01
+SYS - contains -> ENF02
+SYS - contains -> ENF03
+SYS - contains -> ENF04
+SYS - contains -> ENF05
+SYS - contains -> ENF06
+SYS - contains -> ENF07
+ENF03 - derives -> EF04
+ENF05 - refines -> EF03
+APP - satisfies -> SYS

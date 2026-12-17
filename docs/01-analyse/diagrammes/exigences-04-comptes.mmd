@@ -1,0 +1,34 @@
+requirementDiagram
+direction LR
+
+functionalRequirement EF04 {
+  id: "EF-04"
+  text: "Gérer les comptes et l'authentification"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF041 {
+  id: "EF-04.1"
+  text: "S'authentifier et se déconnecter"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF042 {
+  id: "EF-04.2"
+  text: "Créer un compte candidat"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF043 {
+  id: "EF-04.3"
+  text: "Gérer les comptes formateurs"
+  risk: low
+  verifymethod: test
+}
+
+EF04 - contains -> EF041
+EF04 - contains -> EF042
+EF04 - contains -> EF043

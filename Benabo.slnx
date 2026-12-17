@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Benabo.Web/Benabo.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Benabo.Tests/Benabo.Tests.csproj" />
+  </Folder>
+</Solution>
