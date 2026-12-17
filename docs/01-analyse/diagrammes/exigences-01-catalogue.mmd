@@ -1,0 +1,34 @@
+requirementDiagram
+direction LR
+
+functionalRequirement EF01 {
+  id: "EF-01"
+  text: "Gérer le catalogue des formations"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF011 {
+  id: "EF-01.1"
+  text: "Ajouter une formation"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF012 {
+  id: "EF-01.2"
+  text: "Modifier une formation existante"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF013 {
+  id: "EF-01.3"
+  text: "Consulter le catalogue et le détail d'une formation"
+  risk: low
+  verifymethod: demonstration
+}
+
+EF01 - contains -> EF011
+EF01 - contains -> EF012
+EF01 - contains -> EF013

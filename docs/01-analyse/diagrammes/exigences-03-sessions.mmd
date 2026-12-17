@@ -1,0 +1,58 @@
+requirementDiagram
+direction LR
+
+functionalRequirement EF03 {
+  id: "EF-03"
+  text: "Planifier et suivre les sessions"
+  risk: high
+  verifymethod: test
+}
+
+functionalRequirement EF031 {
+  id: "EF-03.1"
+  text: "Créer une session (dates, capacité max)"
+  risk: medium
+  verifymethod: test
+}
+
+functionalRequirement EF032 {
+  id: "EF-03.2"
+  text: "Affecter un formateur à une session"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF033 {
+  id: "EF-03.3"
+  text: "Consulter et modifier les sessions planifiées"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF034 {
+  id: "EF-03.4"
+  text: "Consulter la liste des inscrits d'une session"
+  risk: low
+  verifymethod: test
+}
+
+functionalRequirement EF035 {
+  id: "EF-03.5"
+  text: "Contrôler la capacité maximale"
+  risk: high
+  verifymethod: test
+}
+
+functionalRequirement EF036 {
+  id: "EF-03.6"
+  text: "Formateur : voir sessions et participants"
+  risk: low
+  verifymethod: test
+}
+
+EF03 - contains -> EF031
+EF03 - contains -> EF032
+EF03 - contains -> EF033
+EF03 - contains -> EF034
+EF03 - contains -> EF035
+EF03 - contains -> EF036

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_P2" targetNamespace="http://benabo.local/bpmn" exporter="bpmn_gen.py" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_P2">
+    <bpmn:participant id="P2_Cand" name="Candidat" processRef="Proc_P2_Cand" />
+    <bpmn:participant id="P2_Centre" name="Centre de formation — Traitement des inscriptions" processRef="Proc_P2_Centre" />
+    <bpmn:messageFlow id="P2_m1" name="Demande d'inscription" sourceRef="P2_cDem" targetRef="P2_sStart" />
+    <bpmn:messageFlow id="P2_m2" name="Décision (acceptation / refus + motif)" sourceRef="P2_sNotif" targetRef="P2_cWait" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P2_Cand" name="Candidat" isExecutable="false">
+    <bpmn:laneSet id="LS_P2_Cand">
+      <bpmn:lane id="P2_CandL" name="Candidat">
+        <bpmn:flowNodeRef>P2_cStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_cCat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_cDem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_cWait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_cEtat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_cEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P2_cStart" name="Besoin de formation">
+      <bpmn:outgoing>P2_f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="P2_cCat" name="Consulter le catalogue et le détail des formations">
+      <bpmn:incoming>P2_f1</bpmn:incoming>
+      <bpmn:outgoing>P2_f2</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P2_cCat_P2_doCat"><bpmn:sourceRef>DOR_P2_doCat</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="P2_cDem" name="Remplir et soumettre la demande d'inscription">
+      <bpmn:incoming>P2_f2</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="P2_cWait" name="Décision reçue">
+      <bpmn:outgoing>P2_f3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_P2_cWait" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="P2_cEtat" name="Consulter l'état de sa demande (et le motif éventuel)">
+      <bpmn:incoming>P2_f3</bpmn:incoming>
+      <bpmn:outgoing>P2_f4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="P2_cEnd" name="Candidat informé">
+      <bpmn:incoming>P2_f4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DO_P2_doCat" />
+    <bpmn:dataObjectReference id="DOR_P2_doCat" name="Catalogue des formations" dataObjectRef="DO_P2_doCat" />
+    <bpmn:sequenceFlow id="P2_f1" sourceRef="P2_cStart" targetRef="P2_cCat" />
+    <bpmn:sequenceFlow id="P2_f2" sourceRef="P2_cCat" targetRef="P2_cDem" />
+    <bpmn:sequenceFlow id="P2_f3" sourceRef="P2_cWait" targetRef="P2_cEtat" />
+    <bpmn:sequenceFlow id="P2_f4" sourceRef="P2_cEtat" targetRef="P2_cEnd" />
+  </bpmn:process>
+  <bpmn:process id="Proc_P2_Centre" name="Centre de formation — Traitement des inscriptions" isExecutable="false">
+    <bpmn:laneSet id="LS_P2_Centre">
+      <bpmn:lane id="P2_Sys" name="Application Web">
+        <bpmn:flowNodeRef>P2_sStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sReg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sPlace</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_gwPlace</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_gwEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sNotif</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P2_Resp" name="Responsable du centre">
+        <bpmn:flowNodeRef>P2_rExam</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_rCond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_gwCond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_rRefus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2_sRefus</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P2_sStart" name="Demande reçue">
+      <bpmn:outgoing>P2_f5</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_P2_sStart" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="P2_sReg" name="Enregistrer la demande (état : En attente)">
+      <bpmn:incoming>P2_f5</bpmn:incoming>
+      <bpmn:outgoing>P2_f6</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P2_sReg_P2_doDem"><bpmn:targetRef>DOR_P2_doDem</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="P2_rExam" name="Examiner la demande">
+      <bpmn:incoming>P2_f6</bpmn:incoming>
+      <bpmn:outgoing>P2_f7</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P2_rExam_P2_doCand"><bpmn:sourceRef>DOR_P2_doCand</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="P2_rCond" name="Vérifier les conditions d'inscription">
+      <bpmn:incoming>P2_f7</bpmn:incoming>
+      <bpmn:outgoing>P2_f8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="P2_gwCond" name="Conditions satisfaites ?">
+      <bpmn:incoming>P2_f8</bpmn:incoming>
+      <bpmn:outgoing>P2_f9</bpmn:outgoing>
+      <bpmn:outgoing>P2_f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P2_sPlace" name="Rechercher une session de la formation et calculer les places disponibles">
+      <bpmn:incoming>P2_f9</bpmn:incoming>
+      <bpmn:outgoing>P2_f11</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P2_sPlace_P2_doSess"><bpmn:sourceRef>DOR_P2_doSess</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P2_gwPlace" name="Place disponible ?">
+      <bpmn:incoming>P2_f11</bpmn:incoming>
+      <bpmn:outgoing>P2_f12</bpmn:outgoing>
+      <bpmn:outgoing>P2_f13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P2_rRefus" name="Refuser la demande et saisir le motif">
+      <bpmn:incoming>P2_f10</bpmn:incoming>
+      <bpmn:incoming>P2_f13</bpmn:incoming>
+      <bpmn:outgoing>P2_f14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P2_sValid" name="Valider l'inscription, l'affecter à la session et mettre à jour les places">
+      <bpmn:incoming>P2_f12</bpmn:incoming>
+      <bpmn:outgoing>P2_f16</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P2_sValid_P2_doIns"><bpmn:targetRef>DOR_P2_doIns</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="P2_sRefus" name="Enregistrer le refus (état : Refusée + motif)">
+      <bpmn:incoming>P2_f14</bpmn:incoming>
+      <bpmn:outgoing>P2_f15</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P2_sRefus_P2_doRef"><bpmn:targetRef>DOR_P2_doRef</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P2_gwEnd" name="">
+      <bpmn:incoming>P2_f15</bpmn:incoming>
+      <bpmn:incoming>P2_f16</bpmn:incoming>
+      <bpmn:outgoing>P2_f17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="P2_sNotif" name="Notifier le candidat de la décision">
+      <bpmn:incoming>P2_f17</bpmn:incoming>
+      <bpmn:outgoing>P2_f18</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P2_sNotif_P2_doNotif"><bpmn:targetRef>DOR_P2_doNotif</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="P2_sEnd" name="Demande traitée">
+      <bpmn:incoming>P2_f18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DO_P2_doDem" />
+    <bpmn:dataObjectReference id="DOR_P2_doDem" name="Demande d'inscription [En attente]" dataObjectRef="DO_P2_doDem" />
+    <bpmn:dataObject id="DO_P2_doCand" />
+    <bpmn:dataObjectReference id="DOR_P2_doCand" name="Candidat" dataObjectRef="DO_P2_doCand" />
+    <bpmn:dataObject id="DO_P2_doSess" />
+    <bpmn:dataObjectReference id="DOR_P2_doSess" name="Session [places disponibles]" dataObjectRef="DO_P2_doSess" />
+    <bpmn:dataObject id="DO_P2_doIns" />
+    <bpmn:dataObjectReference id="DOR_P2_doIns" name="Inscription [Validée]" dataObjectRef="DO_P2_doIns" />
+    <bpmn:dataObject id="DO_P2_doRef" />
+    <bpmn:dataObjectReference id="DOR_P2_doRef" name="Demande [Refusée + motif]" dataObjectRef="DO_P2_doRef" />
+    <bpmn:dataObject id="DO_P2_doNotif" />
+    <bpmn:dataObjectReference id="DOR_P2_doNotif" name="Notification" dataObjectRef="DO_P2_doNotif" />
+    <bpmn:sequenceFlow id="P2_f5" sourceRef="P2_sStart" targetRef="P2_sReg" />
+    <bpmn:sequenceFlow id="P2_f6" sourceRef="P2_sReg" targetRef="P2_rExam" />
+    <bpmn:sequenceFlow id="P2_f7" sourceRef="P2_rExam" targetRef="P2_rCond" />
+    <bpmn:sequenceFlow id="P2_f8" sourceRef="P2_rCond" targetRef="P2_gwCond" />
+    <bpmn:sequenceFlow id="P2_f9" name="Oui" sourceRef="P2_gwCond" targetRef="P2_sPlace" />
+    <bpmn:sequenceFlow id="P2_f10" name="Non" sourceRef="P2_gwCond" targetRef="P2_rRefus" />
+    <bpmn:sequenceFlow id="P2_f11" sourceRef="P2_sPlace" targetRef="P2_gwPlace" />
+    <bpmn:sequenceFlow id="P2_f12" name="Oui" sourceRef="P2_gwPlace" targetRef="P2_sValid" />
+    <bpmn:sequenceFlow id="P2_f13" name="Non" sourceRef="P2_gwPlace" targetRef="P2_rRefus" />
+    <bpmn:sequenceFlow id="P2_f14" sourceRef="P2_rRefus" targetRef="P2_sRefus" />
+    <bpmn:sequenceFlow id="P2_f15" sourceRef="P2_sRefus" targetRef="P2_gwEnd" />
+    <bpmn:sequenceFlow id="P2_f16" sourceRef="P2_sValid" targetRef="P2_gwEnd" />
+    <bpmn:sequenceFlow id="P2_f17" sourceRef="P2_gwEnd" targetRef="P2_sNotif" />
+    <bpmn:sequenceFlow id="P2_f18" sourceRef="P2_sNotif" targetRef="P2_sEnd" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_P2">
+    <bpmndi:BPMNPlane id="Plane_P2" bpmnElement="Collab_P2">
+      <bpmndi:BPMNShape id="P2_Cand_di" bpmnElement="P2_Cand" isHorizontal="true"><dc:Bounds x="40" y="40" width="2380" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_CandL_di" bpmnElement="P2_CandL" isHorizontal="true"><dc:Bounds x="70" y="40" width="2350" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cStart_di" bpmnElement="P2_cStart"><dc:Bounds x="177" y="107" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cCat_di" bpmnElement="P2_cCat"><dc:Bounds x="300" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cDem_di" bpmnElement="P2_cDem"><dc:Bounds x="470" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cWait_di" bpmnElement="P2_cWait"><dc:Bounds x="1877" y="107" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cEtat_di" bpmnElement="P2_cEtat"><dc:Bounds x="2000" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_cEnd_di" bpmnElement="P2_cEnd"><dc:Bounds x="2217" y="107" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_Centre_di" bpmnElement="P2_Centre" isHorizontal="true"><dc:Bounds x="40" y="350" width="2380" height="540" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_Sys_di" bpmnElement="P2_Sys" isHorizontal="true"><dc:Bounds x="70" y="350" width="2350" height="270" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_Resp_di" bpmnElement="P2_Resp" isHorizontal="true"><dc:Bounds x="70" y="620" width="2350" height="270" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sStart_di" bpmnElement="P2_sStart"><dc:Bounds x="517" y="417" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sReg_di" bpmnElement="P2_sReg"><dc:Bounds x="640" y="390" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_rExam_di" bpmnElement="P2_rExam"><dc:Bounds x="810" y="660" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_rCond_di" bpmnElement="P2_rCond"><dc:Bounds x="980" y="660" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_gwCond_di" bpmnElement="P2_gwCond" isMarkerVisible="true"><dc:Bounds x="1190" y="680" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sPlace_di" bpmnElement="P2_sPlace"><dc:Bounds x="1150" y="390" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_gwPlace_di" bpmnElement="P2_gwPlace" isMarkerVisible="true"><dc:Bounds x="1360" y="410" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_rRefus_di" bpmnElement="P2_rRefus"><dc:Bounds x="1320" y="660" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sValid_di" bpmnElement="P2_sValid"><dc:Bounds x="1490" y="390" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sRefus_di" bpmnElement="P2_sRefus"><dc:Bounds x="1490" y="660" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_gwEnd_di" bpmnElement="P2_gwEnd" isMarkerVisible="true"><dc:Bounds x="1700" y="410" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sNotif_di" bpmnElement="P2_sNotif"><dc:Bounds x="1830" y="390" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_sEnd_di" bpmnElement="P2_sEnd"><dc:Bounds x="2047" y="417" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doCat_di" bpmnElement="DOR_P2_doCat"><dc:Bounds x="347" y="200" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doDem_di" bpmnElement="DOR_P2_doDem"><dc:Bounds x="647" y="530" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doCand_di" bpmnElement="DOR_P2_doCand"><dc:Bounds x="857" y="800" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doSess_di" bpmnElement="DOR_P2_doSess"><dc:Bounds x="1157" y="530" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doIns_di" bpmnElement="DOR_P2_doIns"><dc:Bounds x="1537" y="530" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doRef_di" bpmnElement="DOR_P2_doRef"><dc:Bounds x="1537" y="800" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P2_doNotif_di" bpmnElement="DOR_P2_doNotif"><dc:Bounds x="1877" y="530" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P2_f1_di" bpmnElement="P2_f1">
+        <di:waypoint x="213" y="125" />
+        <di:waypoint x="300" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f2_di" bpmnElement="P2_f2">
+        <di:waypoint x="430" y="125" />
+        <di:waypoint x="470" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f3_di" bpmnElement="P2_f3">
+        <di:waypoint x="1913" y="125" />
+        <di:waypoint x="2000" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f4_di" bpmnElement="P2_f4">
+        <di:waypoint x="2130" y="125" />
+        <di:waypoint x="2217" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f5_di" bpmnElement="P2_f5">
+        <di:waypoint x="553" y="435" />
+        <di:waypoint x="640" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f6_di" bpmnElement="P2_f6">
+        <di:waypoint x="705" y="480" />
+        <di:waypoint x="705" y="705" />
+        <di:waypoint x="810" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f7_di" bpmnElement="P2_f7">
+        <di:waypoint x="940" y="705" />
+        <di:waypoint x="980" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f8_di" bpmnElement="P2_f8">
+        <di:waypoint x="1110" y="705" />
+        <di:waypoint x="1190" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f9_di" bpmnElement="P2_f9">
+        <di:waypoint x="1215" y="680" />
+        <di:waypoint x="1215" y="480" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1223" y="656" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f10_di" bpmnElement="P2_f10">
+        <di:waypoint x="1240" y="705" />
+        <di:waypoint x="1320" y="705" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1246" y="687" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f11_di" bpmnElement="P2_f11">
+        <di:waypoint x="1280" y="435" />
+        <di:waypoint x="1360" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f12_di" bpmnElement="P2_f12">
+        <di:waypoint x="1410" y="435" />
+        <di:waypoint x="1490" y="435" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1416" y="417" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f13_di" bpmnElement="P2_f13">
+        <di:waypoint x="1385" y="460" />
+        <di:waypoint x="1385" y="660" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1393" y="490" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f14_di" bpmnElement="P2_f14">
+        <di:waypoint x="1450" y="705" />
+        <di:waypoint x="1490" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f15_di" bpmnElement="P2_f15">
+        <di:waypoint x="1620" y="705" />
+        <di:waypoint x="1725" y="705" />
+        <di:waypoint x="1725" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f16_di" bpmnElement="P2_f16">
+        <di:waypoint x="1620" y="435" />
+        <di:waypoint x="1700" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f17_di" bpmnElement="P2_f17">
+        <di:waypoint x="1750" y="435" />
+        <di:waypoint x="1830" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_f18_di" bpmnElement="P2_f18">
+        <di:waypoint x="1960" y="435" />
+        <di:waypoint x="2047" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_m1_di" bpmnElement="P2_m1">
+        <di:waypoint x="535" y="170" />
+        <di:waypoint x="535" y="417" />
+        <bpmndi:BPMNLabel><dc:Bounds x="541" y="286" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_m2_di" bpmnElement="P2_m2">
+        <di:waypoint x="1895" y="390" />
+        <di:waypoint x="1895" y="143" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1901" y="260" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_cCat_P2_doCat_di" bpmnElement="DA_P2_cCat_P2_doCat">
+        <di:waypoint x="365" y="200" />
+        <di:waypoint x="365" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_sReg_P2_doDem_di" bpmnElement="DA_P2_sReg_P2_doDem">
+        <di:waypoint x="705" y="480" />
+        <di:waypoint x="665" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_rExam_P2_doCand_di" bpmnElement="DA_P2_rExam_P2_doCand">
+        <di:waypoint x="875" y="800" />
+        <di:waypoint x="875" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_sPlace_P2_doSess_di" bpmnElement="DA_P2_sPlace_P2_doSess">
+        <di:waypoint x="1175" y="530" />
+        <di:waypoint x="1215" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_sValid_P2_doIns_di" bpmnElement="DA_P2_sValid_P2_doIns">
+        <di:waypoint x="1555" y="480" />
+        <di:waypoint x="1555" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_sRefus_P2_doRef_di" bpmnElement="DA_P2_sRefus_P2_doRef">
+        <di:waypoint x="1555" y="750" />
+        <di:waypoint x="1555" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P2_sNotif_P2_doNotif_di" bpmnElement="DA_P2_sNotif_P2_doNotif">
+        <di:waypoint x="1895" y="480" />
+        <di:waypoint x="1895" y="530" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

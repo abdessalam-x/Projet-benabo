@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_P3" targetNamespace="http://benabo.local/bpmn" exporter="bpmn_gen.py" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_P3">
+    <bpmn:participant id="P3_Centre" name="Centre de formation — Planification des sessions" processRef="Proc_P3_Centre" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P3_Centre" name="Centre de formation — Planification des sessions" isExecutable="false">
+    <bpmn:laneSet id="LS_P3_Centre">
+      <bpmn:lane id="P3_Resp" name="Responsable du centre">
+        <bpmn:flowNodeRef>P3_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_saisir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_affect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_corr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_rList</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P3_Sys" name="Application Web">
+        <bpmn:flowNodeRef>P3_ctrl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_gwOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_notif</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_sCap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P3_Form" name="Formateur">
+        <bpmn:flowNodeRef>P3_fSess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3_fPart</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P3_start" name="Formation à programmer ou session à modifier">
+      <bpmn:outgoing>P3_f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="P3_saisir" name="Créer / modifier la session (formation, dates, capacité max)">
+      <bpmn:incoming>P3_f1</bpmn:incoming>
+      <bpmn:outgoing>P3_f2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P3_saisir_P3_doSess"><bpmn:targetRef>DOR_P3_doSess</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="P3_affect" name="Affecter un formateur à la session">
+      <bpmn:incoming>P3_f2</bpmn:incoming>
+      <bpmn:outgoing>P3_f3</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P3_affect_P3_doForm"><bpmn:sourceRef>DOR_P3_doForm</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P3_ctrl" name="Contrôler la cohérence (date fin ≥ date début, capacité &gt; 0, formateur disponible)">
+      <bpmn:incoming>P3_f3</bpmn:incoming>
+      <bpmn:incoming>P3_f6</bpmn:incoming>
+      <bpmn:outgoing>P3_f4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P3_gwOk" name="Session cohérente ?">
+      <bpmn:incoming>P3_f4</bpmn:incoming>
+      <bpmn:outgoing>P3_f5</bpmn:outgoing>
+      <bpmn:outgoing>P3_f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P3_corr" name="Corriger les informations de la session">
+      <bpmn:incoming>P3_f5</bpmn:incoming>
+      <bpmn:outgoing>P3_f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P3_save" name="Enregistrer la session (état : Planifiée)">
+      <bpmn:incoming>P3_f7</bpmn:incoming>
+      <bpmn:outgoing>P3_f8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA_P3_save_P3_doSessP"><bpmn:targetRef>DOR_P3_doSessP</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="P3_notif" name="Notifier le formateur de son affectation">
+      <bpmn:incoming>P3_f8</bpmn:incoming>
+      <bpmn:outgoing>P3_f9</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:parallelGateway id="P3_split" name="">
+      <bpmn:incoming>P3_f9</bpmn:incoming>
+      <bpmn:outgoing>P3_f10</bpmn:outgoing>
+      <bpmn:outgoing>P3_f11</bpmn:outgoing>
+      <bpmn:outgoing>P3_f12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="P3_rList" name="Consulter les sessions planifiées et la liste des inscrits">
+      <bpmn:incoming>P3_f10</bpmn:incoming>
+      <bpmn:outgoing>P3_f14</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P3_rList_P3_doIns"><bpmn:sourceRef>DOR_P3_doIns</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P3_sCap" name="Contrôler la capacité à chaque inscription (session complète = fermée)">
+      <bpmn:incoming>P3_f11</bpmn:incoming>
+      <bpmn:outgoing>P3_f15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="P3_fSess" name="Consulter les sessions qui lui sont affectées">
+      <bpmn:incoming>P3_f12</bpmn:incoming>
+      <bpmn:outgoing>P3_f13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="P3_fPart" name="Consulter la liste des participants inscrits">
+      <bpmn:incoming>P3_f13</bpmn:incoming>
+      <bpmn:outgoing>P3_f16</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DA_P3_fPart_P3_doList"><bpmn:sourceRef>DOR_P3_doList</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="P3_join" name="">
+      <bpmn:incoming>P3_f14</bpmn:incoming>
+      <bpmn:incoming>P3_f15</bpmn:incoming>
+      <bpmn:incoming>P3_f16</bpmn:incoming>
+      <bpmn:outgoing>P3_f17</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="P3_end" name="Session prête à démarrer">
+      <bpmn:incoming>P3_f17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DO_P3_doSess" />
+    <bpmn:dataObjectReference id="DOR_P3_doSess" name="Session [brouillon]" dataObjectRef="DO_P3_doSess" />
+    <bpmn:dataObject id="DO_P3_doForm" />
+    <bpmn:dataObjectReference id="DOR_P3_doForm" name="Formateur" dataObjectRef="DO_P3_doForm" />
+    <bpmn:dataObject id="DO_P3_doSessP" />
+    <bpmn:dataObjectReference id="DOR_P3_doSessP" name="Session [Planifiée]" dataObjectRef="DO_P3_doSessP" />
+    <bpmn:dataObject id="DO_P3_doIns" />
+    <bpmn:dataObjectReference id="DOR_P3_doIns" name="Inscriptions de la session" dataObjectRef="DO_P3_doIns" />
+    <bpmn:dataObject id="DO_P3_doList" />
+    <bpmn:dataObjectReference id="DOR_P3_doList" name="Liste des participants" dataObjectRef="DO_P3_doList" />
+    <bpmn:sequenceFlow id="P3_f1" sourceRef="P3_start" targetRef="P3_saisir" />
+    <bpmn:sequenceFlow id="P3_f2" sourceRef="P3_saisir" targetRef="P3_affect" />
+    <bpmn:sequenceFlow id="P3_f3" sourceRef="P3_affect" targetRef="P3_ctrl" />
+    <bpmn:sequenceFlow id="P3_f4" sourceRef="P3_ctrl" targetRef="P3_gwOk" />
+    <bpmn:sequenceFlow id="P3_f5" name="Non" sourceRef="P3_gwOk" targetRef="P3_corr" />
+    <bpmn:sequenceFlow id="P3_f6" sourceRef="P3_corr" targetRef="P3_ctrl" />
+    <bpmn:sequenceFlow id="P3_f7" name="Oui" sourceRef="P3_gwOk" targetRef="P3_save" />
+    <bpmn:sequenceFlow id="P3_f8" sourceRef="P3_save" targetRef="P3_notif" />
+    <bpmn:sequenceFlow id="P3_f9" sourceRef="P3_notif" targetRef="P3_split" />
+    <bpmn:sequenceFlow id="P3_f10" sourceRef="P3_split" targetRef="P3_rList" />
+    <bpmn:sequenceFlow id="P3_f11" sourceRef="P3_split" targetRef="P3_sCap" />
+    <bpmn:sequenceFlow id="P3_f12" sourceRef="P3_split" targetRef="P3_fSess" />
+    <bpmn:sequenceFlow id="P3_f13" sourceRef="P3_fSess" targetRef="P3_fPart" />
+    <bpmn:sequenceFlow id="P3_f14" sourceRef="P3_rList" targetRef="P3_join" />
+    <bpmn:sequenceFlow id="P3_f15" sourceRef="P3_sCap" targetRef="P3_join" />
+    <bpmn:sequenceFlow id="P3_f16" sourceRef="P3_fPart" targetRef="P3_join" />
+    <bpmn:sequenceFlow id="P3_f17" sourceRef="P3_join" targetRef="P3_end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_P3">
+    <bpmndi:BPMNPlane id="Plane_P3" bpmnElement="Collab_P3">
+      <bpmndi:BPMNShape id="P3_Centre_di" bpmnElement="P3_Centre" isHorizontal="true"><dc:Bounds x="40" y="40" width="2000" height="810" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Resp_di" bpmnElement="P3_Resp" isHorizontal="true"><dc:Bounds x="70" y="40" width="1970" height="270" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Sys_di" bpmnElement="P3_Sys" isHorizontal="true"><dc:Bounds x="70" y="310" width="1970" height="270" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Form_di" bpmnElement="P3_Form" isHorizontal="true"><dc:Bounds x="70" y="580" width="1970" height="270" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_start_di" bpmnElement="P3_start"><dc:Bounds x="177" y="107" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_saisir_di" bpmnElement="P3_saisir"><dc:Bounds x="300" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_affect_di" bpmnElement="P3_affect"><dc:Bounds x="470" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_ctrl_di" bpmnElement="P3_ctrl"><dc:Bounds x="640" y="350" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_gwOk_di" bpmnElement="P3_gwOk" isMarkerVisible="true"><dc:Bounds x="850" y="370" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_corr_di" bpmnElement="P3_corr"><dc:Bounds x="810" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_save_di" bpmnElement="P3_save"><dc:Bounds x="980" y="350" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_notif_di" bpmnElement="P3_notif"><dc:Bounds x="1150" y="350" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_split_di" bpmnElement="P3_split"><dc:Bounds x="1360" y="370" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_rList_di" bpmnElement="P3_rList"><dc:Bounds x="1490" y="80" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_sCap_di" bpmnElement="P3_sCap"><dc:Bounds x="1490" y="350" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_fSess_di" bpmnElement="P3_fSess"><dc:Bounds x="1320" y="620" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_fPart_di" bpmnElement="P3_fPart"><dc:Bounds x="1490" y="620" width="130" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_join_di" bpmnElement="P3_join"><dc:Bounds x="1700" y="370" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_end_di" bpmnElement="P3_end"><dc:Bounds x="1877" y="377" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P3_doSess_di" bpmnElement="DOR_P3_doSess"><dc:Bounds x="347" y="220" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P3_doForm_di" bpmnElement="DOR_P3_doForm"><dc:Bounds x="477" y="220" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P3_doSessP_di" bpmnElement="DOR_P3_doSessP"><dc:Bounds x="1027" y="490" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P3_doIns_di" bpmnElement="DOR_P3_doIns"><dc:Bounds x="1537" y="220" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_P3_doList_di" bpmnElement="DOR_P3_doList"><dc:Bounds x="1537" y="760" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P3_f1_di" bpmnElement="P3_f1">
+        <di:waypoint x="213" y="125" />
+        <di:waypoint x="300" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f2_di" bpmnElement="P3_f2">
+        <di:waypoint x="430" y="125" />
+        <di:waypoint x="470" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f3_di" bpmnElement="P3_f3">
+        <di:waypoint x="535" y="170" />
+        <di:waypoint x="535" y="395" />
+        <di:waypoint x="640" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f4_di" bpmnElement="P3_f4">
+        <di:waypoint x="770" y="395" />
+        <di:waypoint x="850" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f5_di" bpmnElement="P3_f5">
+        <di:waypoint x="875" y="370" />
+        <di:waypoint x="875" y="170" />
+        <bpmndi:BPMNLabel><dc:Bounds x="883" y="346" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f6_di" bpmnElement="P3_f6">
+        <di:waypoint x="875" y="80" />
+        <di:waypoint x="875" y="55" />
+        <di:waypoint x="705" y="55" />
+        <di:waypoint x="705" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f7_di" bpmnElement="P3_f7">
+        <di:waypoint x="900" y="395" />
+        <di:waypoint x="980" y="395" />
+        <bpmndi:BPMNLabel><dc:Bounds x="906" y="377" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f8_di" bpmnElement="P3_f8">
+        <di:waypoint x="1110" y="395" />
+        <di:waypoint x="1150" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f9_di" bpmnElement="P3_f9">
+        <di:waypoint x="1280" y="395" />
+        <di:waypoint x="1360" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f10_di" bpmnElement="P3_f10">
+        <di:waypoint x="1385" y="370" />
+        <di:waypoint x="1385" y="125" />
+        <di:waypoint x="1490" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f11_di" bpmnElement="P3_f11">
+        <di:waypoint x="1410" y="395" />
+        <di:waypoint x="1490" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f12_di" bpmnElement="P3_f12">
+        <di:waypoint x="1385" y="420" />
+        <di:waypoint x="1385" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f13_di" bpmnElement="P3_f13">
+        <di:waypoint x="1450" y="665" />
+        <di:waypoint x="1490" y="665" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f14_di" bpmnElement="P3_f14">
+        <di:waypoint x="1620" y="125" />
+        <di:waypoint x="1725" y="125" />
+        <di:waypoint x="1725" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f15_di" bpmnElement="P3_f15">
+        <di:waypoint x="1620" y="395" />
+        <di:waypoint x="1700" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f16_di" bpmnElement="P3_f16">
+        <di:waypoint x="1620" y="665" />
+        <di:waypoint x="1725" y="665" />
+        <di:waypoint x="1725" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_f17_di" bpmnElement="P3_f17">
+        <di:waypoint x="1750" y="395" />
+        <di:waypoint x="1877" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P3_saisir_P3_doSess_di" bpmnElement="DA_P3_saisir_P3_doSess">
+        <di:waypoint x="365" y="170" />
+        <di:waypoint x="365" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P3_affect_P3_doForm_di" bpmnElement="DA_P3_affect_P3_doForm">
+        <di:waypoint x="495" y="220" />
+        <di:waypoint x="535" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P3_save_P3_doSessP_di" bpmnElement="DA_P3_save_P3_doSessP">
+        <di:waypoint x="1045" y="440" />
+        <di:waypoint x="1045" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P3_rList_P3_doIns_di" bpmnElement="DA_P3_rList_P3_doIns">
+        <di:waypoint x="1555" y="220" />
+        <di:waypoint x="1555" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA_P3_fPart_P3_doList_di" bpmnElement="DA_P3_fPart_P3_doList">
+        <di:waypoint x="1555" y="760" />
+        <di:waypoint x="1555" y="710" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
