@@ -1,0 +1,51 @@
+@model InscriptionCompteViewModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Créer un compte candidat</h1>
+        <form asp-action="Creer" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MotDePasse" class="form-label"></label>
+                <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" />
+                <div class="form-text">Au moins 8 caractères.</div>
+                <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmationMotDePasse" class="form-label"></label>
+                <input asp-for="ConfirmationMotDePasse" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmationMotDePasse" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Consentement" class="form-check-input" />
+                <label asp-for="Consentement" class="form-check-label"></label>
+                (<a asp-controller="Home" asp-action="DonneesPersonnelles" target="_blank">en savoir plus</a>)
+                <div><span asp-validation-for="Consentement" class="text-danger small"></span></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Créer mon compte</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

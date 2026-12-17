@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="py-4">
+    <h1 class="display-6">Bienvenue au centre de formations</h1>
+    <p class="lead">Consultez nos formations en informatique, inscrivez-vous et suivez vos demandes en ligne.</p>
+
+    @if (User.IsInRole(nameof(Role.Responsable)))
+    {
+        <h2 class="h5 mt-4">Espace responsable</h2>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-controller="Formations" asp-action="Creer">Ajouter une formation</a>
+            <a class="btn btn-outline-primary" asp-controller="Formations" asp-action="Index">Gérer le catalogue</a>
+        </div>
+    }
+    else if (User.IsInRole(nameof(Role.Formateur)))
+    {
+        <h2 class="h5 mt-4">Espace formateur</h2>
+        <p>La consultation de vos sessions et de leurs participants arrive au sprint 3.</p>
+        <a class="btn btn-primary" asp-controller="Formations" asp-action="Index">Voir le catalogue</a>
+    }
+    else
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-controller="Formations" asp-action="Index">Voir le catalogue</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-outline-primary" asp-controller="Compte" asp-action="Creer">Créer un compte candidat</a>
+            }
+        </div>
+    }
+</div>

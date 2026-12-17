@@ -1,0 +1,31 @@
+@model Formation
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row">
+    <div class="col-sm-4 mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control text-uppercase" maxlength="20" />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-8 mb-3">
+        <label asp-for="Intitule" class="form-label"></label>
+        <input asp-for="Intitule" class="form-control" />
+        <span asp-validation-for="Intitule" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="DureeHeures" class="form-label"></label>
+        <input asp-for="DureeHeures" class="form-control" type="number" min="1" step="1" />
+        <span asp-validation-for="DureeHeures" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Tarif" class="form-label"></label>
+        <input asp-for="Tarif" class="form-control" type="number" min="0" step="0.01" />
+        <span asp-validation-for="Tarif" class="text-danger small"></span>
+    </div>
+</div>
